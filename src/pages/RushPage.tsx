@@ -39,7 +39,7 @@ export default function RushPage() {
   const { db, lang, t, setRecord, removeRecord } = useStore();
   const [plan, setPlan] = useState<RushPlan | null>(() => loadRushPlan());
   const [now, setNow] = useState(nowMinutes);
-  const [startInput, setStartInput] = useState('08:00');
+  const [startInput, setStartInput] = useState(() => minutesToHHMM(nowMinutes()));
   const [editMode, setEditMode] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [msg, setMsg] = useState('');
@@ -78,6 +78,11 @@ export default function RushPage() {
     }, 30000);
     return () => clearInterval(timer);
   }, []);
+
+  // 没有计划时（首次进入、清空或跨天），开始时间默认取当前时间
+  useEffect(() => {
+    if (!plan) setStartInput(minutesToHHMM(nowMinutes()));
+  }, [plan]);
 
   useEffect(() => {
     if (!msg) return;
@@ -198,6 +203,10 @@ export default function RushPage() {
   const confirmStart = () => {
     const min = parseHHMM(startInput);
     if (min === null || min >= DAY_MINUTES) return;
+    if (min < nowMinutes()) {
+      setMsg(t('rushStartPast'));
+      return;
+    }
     scrolledRef.current = false;
     setMsg('');
     commit({ date: today(), startMin: min, items: [] });
@@ -426,6 +435,7 @@ export default function RushPage() {
               <input
                 className={styles.timeInput}
                 type="time"
+                min={minutesToHHMM(now)}
                 value={startInput}
                 onChange={(e) => setStartInput(e.target.value)}
               />
