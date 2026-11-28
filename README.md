@@ -39,11 +39,13 @@ A paper-textured journal-style habit and plan tracking app: create habits, daily
 ### Quick Plan (optional)
 - Optional timeline workspace (enable in Settings) for laying out today’s habits in order, like building blocks
 - Drag habits from the dedicated sidebar (or tap to add from the mobile drawer) and they line up automatically from the start time you choose
-- 25 minutes per habit by default, with an automatic 5-minute rest between habits; long breaks can be dragged in and adjusted freely
-- Click a scheduled habit to change its duration; earlier and later items shift automatically
+- The start time defaults to the current time on first use each day and cannot be earlier than now
+- 25 minutes per habit by default, with an automatic 5-minute rest between work items; long breaks can be dragged in and adjusted freely
+- Temporary plans can be added without creating a habit, with editable text and duration
+- Click a scheduled item to change its duration (and text for temporary plans); earlier and later items shift automatically
 - Mark a habit done to strike it through and open its record card; overdue items show a warning mark
 - Edit mode reorders scheduled items (rest blocks and the timeline hide while dragging)
-- Export the day’s plan as an `.ics` calendar file (habits only); plans are kept for today only and clear automatically the next day
+- Export the day’s plan as an `.ics` calendar file (habits and temporary plans); plans are kept for today only and clear automatically the next day
 
 ### Check-in Recording
 - Enter values corresponding to plan goals (count or minutes)
@@ -121,6 +123,7 @@ npm run build
 - Upgrading from 1.1.0-rc.1: built-in default tags are removed automatically, while tags you created yourself are kept
 - Upgrading from 1.1.0-rc.3: no data changes; this release only contains refactors and display fixes
 - Upgrading from 1.1.0-rc.4: no data changes; Quick Plan is off by default and can be enabled in Settings
+- Upgrading from 1.1.0-rc.5: no data changes; Quick Plan gains a current-time default start, larger habit tiles and temporary plans
 - "Settings → Clear All Data" deletes all plans and records (requires double confirmation; backup is recommended)
 
 ## Project Structure
