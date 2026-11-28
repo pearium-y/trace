@@ -12,7 +12,8 @@ const DRAG_TYPE = 'application/x-trace-rush';
 
 export type RushItem =
   | { kind: 'habit'; id: string; habitId: string; duration: number; done: boolean }
-  | { kind: 'break'; id: string; duration: number };
+  | { kind: 'break'; id: string; duration: number }
+  | { kind: 'temp'; id: string; title: string; duration: number };
 
 export interface RushPlan {
   /** YYYY-MM-DD，计划仅在当天有效 */
@@ -22,7 +23,7 @@ export interface RushPlan {
   items: RushItem[];
 }
 
-export type RushBlockKind = 'habit' | 'break' | 'rest';
+export type RushBlockKind = 'habit' | 'break' | 'temp' | 'rest';
 
 export interface RushBlock {
   key: string;
@@ -37,7 +38,11 @@ export interface RushBlock {
 
 export type RushDragPayload =
   | { kind: 'habit'; habitId: string }
-  | { kind: 'break' };
+  | { kind: 'break' }
+  | { kind: 'temp' };
+
+/** 占用时间且会触发休息的工作项（习惯 / 临时计划），长休息除外 */
+const isWorkItem = (item: RushItem | undefined): boolean => !!item && item.kind !== 'break';
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 
@@ -78,6 +83,10 @@ export function createBreakItem(duration: number): RushItem {
   return { kind: 'break', id: itemId('b'), duration };
 }
 
+export function createTempItem(title: string, duration: number): RushItem {
+  return { kind: 'temp', id: itemId('t'), title, duration };
+}
+
 function parseRushPlan(raw: unknown, date: string): RushPlan | null {
   if (!isObj(raw) || raw.date !== date) return null;
   const startMin = raw.startMin;
@@ -107,6 +116,13 @@ function parseRushPlan(raw: unknown, date: string): RushPlan | null {
       });
     } else if (entry.kind === 'break') {
       items.push({ kind: 'break', id: id || itemId('b'), duration });
+    } else if (entry.kind === 'temp') {
+      items.push({
+        kind: 'temp',
+        id: id || itemId('t'),
+        title: typeof entry.title === 'string' ? entry.title.slice(0, 60) : '',
+        duration,
+      });
     }
   }
 
@@ -135,14 +151,14 @@ export function saveRushPlan(plan: RushPlan | null): void {
   }
 }
 
-/** 把计划展开为时间轴块：习惯之间自动插入 5 分钟休息 */
+/** 把计划展开为时间轴块：工作项（习惯 / 临时计划）之间自动插入 5 分钟休息 */
 export function computeSchedule(plan: RushPlan): RushBlock[] {
   const blocks: RushBlock[] = [];
   let cursor = plan.startMin;
 
   plan.items.forEach((item, index) => {
     const prev = plan.items[index - 1];
-    if (prev && prev.kind === 'habit' && item.kind === 'habit') {
+    if (isWorkItem(prev) && item.kind !== 'break') {
       const restEnd = Math.min(cursor + REST_MINUTES, DAY_MINUTES);
       if (restEnd > cursor) {
         blocks.push({ key: `rest-${index}`, kind: 'rest', start: cursor, end: restEnd });
@@ -158,13 +174,13 @@ export function computeSchedule(plan: RushPlan): RushBlock[] {
   return blocks;
 }
 
-/** 追加新项目时的起点：若前面紧邻习惯且新项目也是习惯，则先留出休息 */
+/** 追加新项目时的起点：若前面紧邻工作项且新项目也是工作项，则先留出休息 */
 export function appendStart(plan: RushPlan, kind: RushItem['kind']): number {
   const blocks = computeSchedule(plan);
   const last = blocks[blocks.length - 1];
   let cursor = last ? last.end : plan.startMin;
   const lastItem = plan.items[plan.items.length - 1];
-  if (kind === 'habit' && lastItem && lastItem.kind === 'habit') cursor += REST_MINUTES;
+  if (kind !== 'break' && isWorkItem(lastItem)) cursor += REST_MINUTES;
   return Math.min(cursor, DAY_MINUTES);
 }
 
@@ -176,7 +192,7 @@ export function maxDurationAt(plan: RushPlan, index: number): number {
   for (let i = index + 1; i < plan.items.length; i += 1) {
     const prev = plan.items[i - 1];
     const current = plan.items[i];
-    if (prev && prev.kind === 'habit' && current.kind === 'habit') tail += REST_MINUTES;
+    if (isWorkItem(prev) && current.kind !== 'break') tail += REST_MINUTES;
     tail += current.duration;
   }
   return Math.max(1, DAY_MINUTES - block.start - tail);
@@ -184,7 +200,7 @@ export function maxDurationAt(plan: RushPlan, index: number): number {
 
 /** 移除已不存在的习惯引用 */
 export function keepKnownHabits(items: RushItem[], habitIds: Set<string>): RushItem[] {
-  return items.filter((item) => item.kind === 'break' || habitIds.has(item.habitId));
+  return items.filter((item) => item.kind !== 'habit' || habitIds.has(item.habitId));
 }
 
 export function writeRushDrag(
@@ -204,6 +220,7 @@ export function readRushDrag(dataTransfer: DataTransfer): RushDragPayload | null
     const parsed: unknown = JSON.parse(raw);
     if (!isObj(parsed)) return null;
     if (parsed.kind === 'break') return { kind: 'break' };
+    if (parsed.kind === 'temp') return { kind: 'temp' };
     if (
       parsed.kind === 'habit' &&
       typeof parsed.habitId === 'string' &&

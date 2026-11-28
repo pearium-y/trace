@@ -35,6 +35,11 @@
   color: var(--seal-deep);
 }
 
+.tempTile:hover {
+  border-color: var(--bamboo);
+  color: var(--bamboo);
+}
+
 .breakTile:active {
   cursor: grabbing;
 }

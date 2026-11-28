@@ -69,6 +69,18 @@ export function RushPicker({
         <span className={styles.breakText}>{t('rushLongBreak')}</span>
       </button>
 
+      <button
+        type="button"
+        className={`${styles.breakTile} ${styles.tempTile}`}
+        draggable
+        onDragStart={(e) => startDrag(e, { kind: 'temp' })}
+        onClick={() => pick({ kind: 'temp' })}
+        title={t('rushTempPlanHint')}
+      >
+        <span className={styles.breakEmoji}>📌</span>
+        <span className={styles.breakText}>{t('rushTempPlan')}</span>
+      </button>
+
       {!hasHabits && <p className={styles.empty}>{t('rushNoHabits')}</p>}
 
       {groups.map(({ project, habits }) => {
