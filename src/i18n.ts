@@ -396,7 +396,7 @@ const en: Record<keyof typeof zh, string> = {
   noteGotIt: 'Got it',
   noteNext: 'Next',
 
-  rush: 'Rush',
+  rush: 'Quick Plan',
   rushHint: 'Lay out today’s habits on a timeline like building blocks, and export to calendar',
   rushBackHome: 'Back to Trace home',
   rushPlanTitle: 'Today’s plan',
