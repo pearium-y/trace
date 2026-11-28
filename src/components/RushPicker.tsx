@@ -104,7 +104,8 @@ export function RushPicker({
                     title={habit.name}
                     aria-label={habit.name}
                   >
-                    {habit.emoji}
+                    <span className={styles.tileEmoji}>{habit.emoji}</span>
+                    <span className={styles.tileName}>{habit.name}</span>
                   </button>
                 ))}
               </div>
