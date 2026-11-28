@@ -131,7 +131,8 @@
 }
 
 .tileName {
-  max-width: 100%;
+  width: 100%;
+  text-align: center;
   font-size: 10.5px;
   line-height: 1.2;
   color: var(--ink-soft);
