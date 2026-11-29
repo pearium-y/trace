@@ -18,6 +18,7 @@ import {
   computeSchedule,
   createBreakItem,
   createHabitItem,
+  createTempItem,
   keepKnownHabits,
   loadRushPlan,
   maxDurationAt,
@@ -39,7 +40,7 @@ export default function RushPage() {
   const { db, lang, t, setRecord, removeRecord } = useStore();
   const [plan, setPlan] = useState<RushPlan | null>(() => loadRushPlan());
   const [now, setNow] = useState(nowMinutes);
-  const [startInput, setStartInput] = useState('08:00');
+  const [startInput, setStartInput] = useState(() => minutesToHHMM(nowMinutes()));
   const [editMode, setEditMode] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [msg, setMsg] = useState('');
@@ -78,6 +79,11 @@ export default function RushPage() {
     }, 30000);
     return () => clearInterval(timer);
   }, []);
+
+  // 没有计划时（首次进入、清空或跨天），开始时间默认取当前时间
+  useEffect(() => {
+    if (!plan) setStartInput(minutesToHHMM(nowMinutes()));
+  }, [plan]);
 
   useEffect(() => {
     if (!msg) return;
@@ -132,12 +138,14 @@ export default function RushPage() {
         setMsg(t('rushFull'));
         return;
       }
-      const wanted = payload.kind === 'habit' ? DEFAULT_HABIT_MINUTES : DEFAULT_BREAK_MINUTES;
+      const wanted = payload.kind === 'break' ? DEFAULT_BREAK_MINUTES : DEFAULT_HABIT_MINUTES;
       const duration = Math.min(wanted, available);
       const item =
         payload.kind === 'habit'
           ? createHabitItem(payload.habitId, duration)
-          : createBreakItem(duration);
+          : payload.kind === 'temp'
+            ? createTempItem(t('rushTempPlan'), duration)
+            : createBreakItem(duration);
       commit({ ...plan, items: [...plan.items, item] });
       setMsg('');
     },
@@ -198,6 +206,10 @@ export default function RushPage() {
   const confirmStart = () => {
     const min = parseHHMM(startInput);
     if (min === null || min >= DAY_MINUTES) return;
+    if (min < nowMinutes()) {
+      setMsg(t('rushStartPast'));
+      return;
+    }
     scrolledRef.current = false;
     setMsg('');
     commit({ date: today(), startMin: min, items: [] });
@@ -241,23 +253,31 @@ export default function RushPage() {
   const recordingDate = plan?.date ?? today();
   const recordingRecord = recordingId ? db.records[recordingId]?.[recordingDate] : undefined;
 
-  const saveDuration = (duration: number) => {
+  const saveDuration = (duration: number, title?: string) => {
     if (!plan || !editingBlock || !editingBlock.item || editingBlock.index === undefined) return;
     const max = maxDurationAt(plan, editingBlock.index);
     const clamped = Math.max(1, Math.min(max, Math.floor(duration)));
     const targetId = editingBlock.item.id;
     commit({
       ...plan,
-      items: plan.items.map((item) =>
-        item.id === targetId ? { ...item, duration: clamped } : item,
-      ),
+      items: plan.items.map((item) => {
+        if (item.id !== targetId) return item;
+        if (item.kind === 'temp') {
+          return {
+            ...item,
+            duration: clamped,
+            title: title?.trim() || item.title || t('rushTempPlan'),
+          };
+        }
+        return { ...item, duration: clamped };
+      }),
     });
     setEditingId(null);
   };
 
   const handleExport = () => {
     if (!plan) return;
-    if (!plan.items.some((item) => item.kind === 'habit')) {
+    if (!plan.items.some((item) => item.kind !== 'break')) {
       setMsg(t('rushExportEmpty'));
       return;
     }
@@ -272,6 +292,7 @@ export default function RushPage() {
     const index = block.index;
     const height = Math.max(16, (block.end - block.start) * PX_PER_MIN);
     const isHabit = item.kind === 'habit';
+    const isTemp = item.kind === 'temp';
     const habit = item.kind === 'habit' ? habitOf(db.habits, item.habitId) : undefined;
     if (isHabit && !habit) return null;
     const accent = habit ? colorOf(habit.color).accent : undefined;
@@ -280,12 +301,21 @@ export default function RushPage() {
     const compact = height < 28;
     const isOver = overIndex === index;
 
+    let titleText: string;
+    if (item.kind === 'habit') {
+      titleText = habit ? `${habit.emoji} ${habit.name}` : '';
+    } else if (item.kind === 'temp') {
+      titleText = `📌 ${item.title || t('rushTempPlan')}`;
+    } else {
+      titleText = `☕ ${t('rushLongBreak')}`;
+    }
+
     return (
       <div
         key={block.key}
         className={[
           styles.block,
-          isHabit ? styles.habitBlock : styles.breakBlock,
+          isHabit ? styles.habitBlock : isTemp ? styles.tempBlock : styles.breakBlock,
           done ? styles.done : '',
           isHabit && !editMode ? styles.withCheck : '',
           isOver ? styles.over : '',
@@ -326,9 +356,7 @@ export default function RushPage() {
         role={editMode ? undefined : 'button'}
         tabIndex={editMode ? undefined : 0}
       >
-        <div className={styles.blockTitle}>
-          {isHabit && habit ? `${habit.emoji} ${habit.name}` : `☕ ${t('rushLongBreak')}`}
-        </div>
+        <div className={styles.blockTitle}>{titleText}</div>
         {!compact && (
           <div className={styles.blockTime}>
             {minutesToHHMM(block.start)} – {minutesToHHMM(block.end)} ·{' '}
@@ -426,6 +454,7 @@ export default function RushPage() {
               <input
                 className={styles.timeInput}
                 type="time"
+                min={minutesToHHMM(now)}
                 value={startInput}
                 onChange={(e) => setStartInput(e.target.value)}
               />
@@ -560,10 +589,13 @@ function DurationSheet({
   habit?: Habit;
   max: number;
   onClose: () => void;
-  onSave: (duration: number) => void;
+  onSave: (duration: number, title?: string) => void;
 }) {
   const { t } = useStore();
   const isBreak = block.kind === 'break';
+  const isTemp = block.kind === 'temp';
+  const tempItem = block.item?.kind === 'temp' ? block.item : null;
+  const [title, setTitle] = useState(tempItem?.title ?? '');
   const limit = Math.max(1, max);
   const [duration, setDuration] = useState(() =>
     Math.max(1, Math.min(limit, block.end - block.start)),
@@ -573,7 +605,13 @@ function DurationSheet({
 
   return (
     <Sheet
-      title={isBreak ? `☕ ${t('rushLongBreak')}` : `${habit?.emoji ?? ''} ${habit?.name ?? ''}`}
+      title={
+        isBreak
+          ? `☕ ${t('rushLongBreak')}`
+          : isTemp
+            ? `📌 ${t('rushTempPlan')}`
+            : `${habit?.emoji ?? ''} ${habit?.name ?? ''}`
+      }
       onClose={onClose}
     >
       <div className={styles.sheetRow}>
@@ -584,6 +622,23 @@ function DurationSheet({
         <span>{t('rushEndTime')}</span>
         <b>{minutesToHHMM(end)}</b>
       </div>
+
+      {isTemp && (
+        <div className="field" style={{ marginTop: 16 }}>
+          <label className="field-label" htmlFor="rush-temp-title">
+            {t('rushTempPlanTitle')}
+          </label>
+          <input
+            id="rush-temp-title"
+            className="input"
+            maxLength={40}
+            placeholder={t('rushTempPlanPlaceholder')}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <p className={styles.hint}>{t('rushTempPlanHint')}</p>
+        </div>
+      )}
 
       <div className="field">
         <label className="field-label" htmlFor="rush-duration">
@@ -660,7 +715,7 @@ function DurationSheet({
         <button
           type="button"
           className="btn btn-primary btn-block"
-          onClick={() => onSave(duration)}
+          onClick={() => onSave(duration, isTemp ? title : undefined)}
         >
           {t('save')}
         </button>

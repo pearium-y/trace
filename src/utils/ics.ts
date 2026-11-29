@@ -30,7 +30,7 @@ function escapeText(text: string): string {
     .replace(/\r?\n/g, '\\n');
 }
 
-/** 把当天的快排计划导出为 iCalendar（只包含习惯，不含休息） */
+/** 把当天的快排计划导出为 iCalendar（包含习惯与临时计划，不含休息） */
 export function buildRushICS(plan: RushPlan, habits: Habit[]): string {
   const byId = new Map(habits.map((h) => [h.id, h]));
   const stamp = utcStamp();
@@ -42,17 +42,24 @@ export function buildRushICS(plan: RushPlan, habits: Habit[]): string {
   ];
 
   for (const block of computeSchedule(plan)) {
-    if (block.kind !== 'habit' || !block.item || block.item.kind !== 'habit') continue;
-    const habit = byId.get(block.item.habitId);
-    if (!habit) continue;
+    const item = block.item;
+    if (!item || item.kind === 'break') continue;
+    let summary: string;
+    if (item.kind === 'habit') {
+      const habit = byId.get(item.habitId);
+      if (!habit) continue;
+      summary = `${habit.emoji} ${habit.name}`;
+    } else {
+      summary = item.title || 'Plan';
+    }
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${block.item.id}@trace.local`,
+      `UID:${item.id}@trace.local`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${icsDateTime(plan.date, block.start)}`,
       `DTEND:${icsDateTime(plan.date, block.end)}`,
-      `SUMMARY:${escapeText(`${habit.emoji} ${habit.name}`)}`,
-      `DESCRIPTION:${escapeText(`Trace · ${habit.name}`)}`,
+      `SUMMARY:${escapeText(summary)}`,
+      `DESCRIPTION:${escapeText(`Trace · ${summary}`)}`,
       'END:VEVENT',
     );
   }

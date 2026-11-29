@@ -1,19 +1,19 @@
 import type { Lang } from './types';
 
-export const APP_VERSION = '1.1.0-rc.5';
+export const APP_VERSION = '1.1.0-rc.6';
 
 /** 当前版本的发行注记 */
 export const RELEASE_NOTES: Record<Lang, string[]> = {
   zh: [
-    '新增可选「快排」功能：把今天的习惯像搭积木一样按时间顺序排进时间轴。',
-    '支持拖拽排程、自动 5 分钟休息与可调长休息，以及完成打卡和时长调整。',
-    '支持把当日计划导出为 .ics 日历文件；计划仅保留当天，跨天自动清空。',
-    '可在设置中随时启用或关闭快排。',
+    '「快排」的英文名称调整为 Quick Plan。',
+    '当天首次进入时，计划开始时间默认取当前时间，且不允许早于当前时间。',
+    '放大快排中的习惯方格，并在方格底部显示名称（过长自动省略）。',
+    '新增「临时计划」：不关联任何习惯，可自由修改文字与时长，并随计划一同导出。',
   ],
   en: [
-    'Added an optional Rush feature to lay out today’s habits on a timeline in order.',
-    'Drag to schedule, automatic 5-minute rests and adjustable long breaks, completion checks and duration editing.',
-    'Export the day’s plan as an .ics calendar file; plans are kept for today only and clear automatically.',
-    'Enable or disable Rush anytime in Settings.',
+    'Renamed the English name of Rush to Quick Plan.',
+    'The plan start time now defaults to the current time on first use each day and cannot be earlier than now.',
+    'Larger habit tiles with names shown under each emoji (truncated when too long).',
+    'Added Temporary plans: unlinked ad-hoc blocks with editable text and duration, included in the calendar export.',
   ],
 };
