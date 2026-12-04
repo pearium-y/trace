@@ -1,6 +1,6 @@
 import type { Lang } from './types';
 
-export const APP_VERSION = '1.1.0-rc.6';
+export const APP_VERSION = '1.1.0';
 
 /** 当前版本的发行注记 */
 export const RELEASE_NOTES: Record<Lang, string[]> = {
