@@ -99,7 +99,7 @@ export default function SettingsPage() {
         />
       </div>
 
-      <SectionTitle>{t('notesWall')}</SectionTitle>
+      <SectionTitle>{t('extras')}</SectionTitle>
       <div className={`card ${styles.group}`}>
         <div className={styles.item}>
           <Icon name="sticky" size={18} />
@@ -113,10 +113,6 @@ export default function SettingsPage() {
             label={t('notesWall')}
           />
         </div>
-      </div>
-
-      <SectionTitle>{t('rush')}</SectionTitle>
-      <div className={`card ${styles.group}`}>
         <div className={styles.item}>
           <Icon name="clock" size={18} />
           <span className={styles.itemMain}>
