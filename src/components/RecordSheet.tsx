@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Habit } from '../types';
 import { useStore } from '../store';
 import { fullDateLabel, relativeDayLabel } from '../utils/date';
@@ -33,12 +33,6 @@ export function RecordSheet({
   const [notice, setNotice] = useState('');
 
   const quickValue = oneClickValue(habit, db.records, date);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(''), 2400);
-    return () => clearTimeout(timer);
-  }, [notice]);
 
   const handleQuickDone = () => {
     if (quickValue === null) return;
