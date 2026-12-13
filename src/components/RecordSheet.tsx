@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Habit } from '../types';
 import { useStore } from '../store';
 import { fullDateLabel, relativeDayLabel } from '../utils/date';
 import { fmtDuration } from '../utils/format';
-import { goalText } from '../utils/stats';
+import { goalText, oneClickValue } from '../utils/stats';
 import { Sheet } from './Sheet';
 import { Icon } from './Icon';
 import styles from './RecordSheet.module.css';
@@ -25,11 +25,29 @@ export function RecordSheet({
   onSave: (value: number, note: string) => void;
   onRemove?: () => void;
 }) {
-  const { lang, t } = useStore();
+  const { lang, t, db } = useStore();
   const isDuration = habit.goalType === 'duration';
   const isNone = habit.goalType === 'none';
   const [value, setValue] = useState(initial?.value ?? 0);
   const [note, setNote] = useState(initial?.note ?? '');
+  const [notice, setNotice] = useState('');
+
+  const quickValue = oneClickValue(habit, db.records, date);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 2400);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const handleQuickDone = () => {
+    if (quickValue === null) return;
+    if (quickValue === 'done') {
+      setNotice(t('alreadyCompletedPlan'));
+      return;
+    }
+    onSave(quickValue, note.trim());
+  };
 
   const hours = Math.floor(value / 60);
   const mins = value % 60;
@@ -136,6 +154,16 @@ export function RecordSheet({
             +
           </button>
           <span className={styles.countUnit}>{t('unitTimes')}</span>
+        </div>
+      )}
+
+      {quickValue !== null && (
+        <div className={styles.quickDone}>
+          <button type="button" className={styles.quickDoneBtn} onClick={handleQuickDone}>
+            <Icon name="check" size={16} />
+            {t('oneClickDone')}
+          </button>
+          {notice && <p className={styles.quickDoneMsg}>{notice}</p>}
         </div>
       )}
 

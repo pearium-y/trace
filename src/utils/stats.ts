@@ -22,6 +22,25 @@ export function weekValueSum(habit: Habit, records: RecordMap, dateInWeek: strin
   return sum;
 }
 
+/**
+ * 「一键完成」应写入当日的值。
+ * 每日目标补足到目标值；每周目标只补足本周剩余差额。
+ * 目标已达成返回 'done'；无目标习惯返回 null。
+ */
+export function oneClickValue(
+  habit: Habit,
+  records: RecordMap,
+  date: string,
+): number | 'done' | null {
+  if (habit.goalType === 'none' || habit.target <= 0) return null;
+  if (habit.frequency === 'daily') {
+    return dayValue(records, habit.id, date) >= habit.target ? 'done' : habit.target;
+  }
+  if (weekValueSum(habit, records, date) >= habit.target) return 'done';
+  const beforeToday = weekValueSum(habit, records, date) - dayValue(records, habit.id, date);
+  return Math.max(0, habit.target - beforeToday);
+}
+
 /** 某日是否有实质记录（无目标习惯以此判定完成） */
 export function isDayMet(habit: Habit, records: RecordMap, date: string): boolean {
   const v = dayValue(records, habit.id, date);
