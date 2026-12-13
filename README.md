@@ -2,7 +2,7 @@
 
 > Between the pages, see the marks of persistence.
 
-**V1.1.0 · Stable**
+**V1.1.1 · Stable**
 
 A paper-textured, journal-style habit and plan tracker. Create habits, check in daily, review heatmaps and periodic reports to build and sustain routines. It is a pure front-end app: all data stays in your browser's local storage, with no server or account required.
 
@@ -34,12 +34,12 @@ A paper-textured, journal-style habit and plan tracker. Create habits, check in 
 - Attach a free-form note to a habit itself, shown on its detail page and included in global search
 
 ### Notes Wall
-- Optional page (enable in Settings) for free-form sticky notes with daily reminder dots
+- Optional page (enable in Settings → Extras) for free-form sticky notes with daily reminder dots
 - Link a note to a habit; its reminder appears when you open the linked habit
 - Pick a note color; notes are included in the same JSON backup as everything else
 
 ### Quick Plan (optional)
-- Optional timeline workspace (enable in Settings) for planning today's habits in order, block by block
+- Optional timeline workspace (enable in Settings → Extras) for planning today's habits in order, block by block
 - Drag habits from the dedicated sidebar (or tap to add from the mobile drawer) and they line up automatically from the start time you choose
 - The start time defaults to the current time on first use each day and cannot be earlier than now
 - 25 minutes per habit by default, with an automatic 5-minute rest between work items; long breaks can be dragged in and adjusted freely
@@ -55,6 +55,7 @@ A paper-textured, journal-style habit and plan tracker. Create habits, check in 
 - Supports backdating any day's record (click on a heatmap cell)
 - Add notes to each record for detailed completion descriptions
 - Quick +1 check-in with stamp animation feedback
+- **Complete now**: fill today's record up to the goal in one tap — daily plans jump straight to the target, weekly plans only fill the remaining difference for the week; already-met plans show a notice, and no-goal habits hide the button
 
 ### Data Visualization
 - **Per-plan heatmap**: GitHub‑style annual grid, color intensity reflects daily completion; click any cell to backdate
