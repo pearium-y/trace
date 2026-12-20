@@ -1,0 +1,160 @@
+.emojiGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.emojiItem {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px 8px 11px 7px / 8px 11px 7px 10px;
+  background: var(--paper-card);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.emojiItem:hover {
+  border-color: var(--ink-soft);
+}
+
+.emojiOn {
+  border-color: var(--seal);
+  background: var(--seal-soft);
+  transform: rotate(-4deg);
+}
+
+.questionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qCard {
+  padding: 11px 11px 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px 10px 13px 9px / 10px 13px 9px 12px;
+  background: var(--paper);
+}
+
+.qTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.qNum {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.3px solid var(--seal);
+  color: var(--seal-deep);
+  background: var(--seal-soft);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.qRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+}
+
+.qRemove:hover {
+  background: var(--paper-deep);
+  color: var(--seal-deep);
+}
+
+.qField {
+  margin-bottom: 10px;
+}
+
+.qField:last-child {
+  margin-bottom: 0;
+}
+
+.qLabel {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+  margin-bottom: 5px;
+}
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.optRemove {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+}
+
+.optRemove:hover {
+  background: var(--paper-deep);
+  color: var(--seal-deep);
+}
+
+.addOption,
+.addQuestion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  letter-spacing: 0.04em;
+}
+
+.addOption:hover,
+.addQuestion:hover {
+  color: var(--seal-deep);
+  border-color: var(--seal);
+}
+
+.addQuestion {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px;
+  font-size: 13.5px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--line);
+}

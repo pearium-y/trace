@@ -16,6 +16,11 @@
   }
 }
 
+.tplWrap {
+  position: relative;
+  display: flex;
+}
+
 .card {
   display: flex;
   align-items: flex-start;
@@ -24,6 +29,88 @@
   padding: 15px 15px 14px;
   text-align: left;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hasActions {
+  padding-right: 66px;
+}
+
+.tplActions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn:hover {
+  color: var(--seal-deep);
+  border-color: var(--seal);
+}
+
+.addCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 92px;
+  padding: 15px;
+  text-align: left;
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.addCard:hover {
+  border-color: var(--seal);
+  color: var(--seal-deep);
+  transform: translateY(-2px);
+}
+
+.addIcon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--line);
+  border-radius: 13px 10px 14px 9px / 10px 14px 9px 13px;
+}
+
+.addInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.addTitle {
+  font-size: 15.5px;
+  letter-spacing: 0.06em;
+}
+
+.addDesc {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  line-height: 1.5;
 }
 
 .card:hover {
