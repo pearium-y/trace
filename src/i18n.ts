@@ -9,7 +9,13 @@ const zh = {
   tabToday: '今日',
   tabHabits: '习惯',
   tabReport: '报告',
+  tabReview: '复盘',
   tabSettings: '设置',
+
+  reviewTitle: '复盘',
+  reviewTabHistory: '复盘历史',
+  reviewTabStart: '开始复盘',
+  reviewTabTrends: '数据变化趋势',
 
   save: '保存',
   cancel: '取消',
@@ -318,7 +324,13 @@ const en: Record<keyof typeof zh, string> = {
   tabToday: 'Today',
   tabHabits: 'Habits',
   tabReport: 'Report',
+  tabReview: 'Review',
   tabSettings: 'Settings',
+
+  reviewTitle: 'Review',
+  reviewTabHistory: 'History',
+  reviewTabStart: 'Start review',
+  reviewTabTrends: 'Trends',
 
   save: 'Save',
   cancel: 'Cancel',
