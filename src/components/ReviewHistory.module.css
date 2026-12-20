@@ -1,0 +1,258 @@
+.empty {
+  text-align: center;
+  padding: 48px 22px;
+}
+
+.empty p {
+  margin: 14px 0 18px;
+  letter-spacing: 0.06em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.searchBox {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-btn);
+}
+
+.searchBox:focus-within {
+  border-color: var(--ink-soft);
+}
+
+.searchIcon {
+  flex: none;
+  color: var(--ink-faint);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-faint);
+}
+
+.clear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+}
+
+.clear:hover {
+  background: var(--paper-deep);
+}
+
+.sortSelect {
+  flex: none;
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+  max-width: 46vw;
+}
+
+.countLine {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.noMatch {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  letter-spacing: 0.05em;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 14px 12px;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.card:active {
+  transform: translateY(0);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.emoji {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border-radius: 11px 9px 12px 8px / 9px 12px 8px 11px;
+  border: 1.5px solid var(--line);
+  background: var(--paper-deep);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: 15.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.date {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+.score {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.score b {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--seal-deep);
+}
+
+.score small {
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+}
+
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.snapItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  background: var(--paper-deep);
+  border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px;
+}
+
+.snapItem b {
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.snapItem span {
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+}
+
+.snapItem i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.ratings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.ratingQ {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+.ratingNum {
+  flex: none;
+  width: 14px;
+  text-align: right;
+  color: var(--ink);
+}
+
+.excerpt {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+}
