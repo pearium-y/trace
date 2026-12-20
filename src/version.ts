@@ -1,17 +1,19 @@
 import type { Lang } from './types';
 
-export const APP_VERSION = '1.1.1';
+export const APP_VERSION = '1.2-rc.1';
 
 /** 当前版本的发行注记 */
 export const RELEASE_NOTES: Record<Lang, string[]> = {
   zh: [
-    '新增「一键完成」：打开某个习惯的记录页即可一键把当日记录补足到目标值；每周目标会先扣除本周已完成的部分，只补差额。',
-    '已达成目标时再次点击「一键完成」不会修改记录，并提示「你已经完成了这个计划」；无目标习惯不显示该按钮。',
-    '设置页整理：便签墙与快排开关合并为「附加功能」分组，两个附加开关集中在一张卡片中管理。',
+    '新增「复盘」功能：侧栏可直接进入，顶栏以滑动标签页切换「复盘历史」「开始复盘」「数据变化趋势」。',
+    '内置 4 套每周复盘模板（标准、拖延与执行力、时间与精力、习惯坚持），支持评分滑块、单选与文字题；也可点击加号自定义模板。',
+    '填写问卷时自动带入本周数据参考（完成习惯、完成率、记录天数），保存后立即出现在复盘历史。',
+    '复盘历史支持搜索、排序与量化评分展示；趋势页以周为单位查看复盘次数、平均评分与习惯完成率。',
   ],
   en: [
-    'New “Complete now”: from a habit’s record sheet, fill today’s record up to the goal in one tap; weekly goals count what is already done this week and only fill the difference.',
-    'When the goal is already met, tapping “Complete now” changes nothing and shows “You have already completed this plan”; no-goal habits hide the button.',
-    'Settings tidy-up: the Notes Wall and Quick Plan switches now share a single “Extras” section.',
+    'New Review feature: open it straight from the sidebar and switch between History, Start review and Trends with sliding tabs in the top bar.',
+    'Four built-in weekly review templates (Standard, Procrastination & Execution, Time & Energy, Habit Consistency) with rating sliders, single choice and text questions; tap plus to build your own template.',
+    'The questionnaire automatically pulls in this week’s data (habits done, completion rate, days logged), and saved reviews show up in History right away.',
+    'History supports search, sorting and visual score breakdowns; Trends shows weekly review counts, average scores and habit completion.',
   ],
 };
