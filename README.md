@@ -2,7 +2,7 @@
 
 > Between the pages, see the marks of persistence.
 
-**V1.1.1 · Stable**
+**V1.2-rc.1**
 
 A paper-textured, journal-style habit and plan tracker. Create habits, check in daily, review heatmaps and periodic reports to build and sustain routines. It is a pure front-end app: all data stays in your browser's local storage, with no server or account required.
 
@@ -48,6 +48,15 @@ A paper-textured, journal-style habit and plan tracker. Create habits, check in 
 - Mark a habit done to strike it through and open its record card; overdue items show a warning mark
 - Edit mode lets you reorder scheduled items (rest blocks and time labels hide while dragging)
 - Export the day's plan as an `.ics` calendar file (habit and temporary blocks); plans apply to today only and clear automatically the next day
+
+### Weekly Review
+- Open **Review** directly from the sidebar; the top bar shows the title on the left and sliding tabs on the right: History, Start review and Trends
+- Built-in weekly templates (Standard, Procrastination & Execution, Time & Energy, Habit Consistency) with simple rating sliders, single choice and text questions
+- Add your own templates with the plus card: name, icon, color, description and a custom question list
+- While filling a template, this week’s data (Monday to now) is shown automatically — habits done, completion rate and days logged
+- History supports keyword search, sorting (newest, oldest, score, completion) and shows quantitative scores and weekly stats without opening each record
+- Trends is organized by week: review count, average score, habit completion rate and a week-by-week breakdown
+- Saved reviews and custom templates are included in JSON backups
 
 ### Check-in Recording
 - Enter values corresponding to plan goals (count or minutes)
@@ -119,7 +128,7 @@ npm run build
 
 ## Data Notes
 
-- All data (projects, tags, habits, records and notes) is stored in browser localStorage under `trace-data-v2`; nothing is uploaded to any server
+- All data (projects, tags, habits, records, notes, reviews and custom review templates) is stored in browser localStorage under `trace-data-v2`; nothing is uploaded to any server
 - Quick Plan is stored separately under `trace-rush-v1` and applies to the current day only; it is not included in JSON backups and clears automatically the next day. The Quick Plan on/off switch is part of the main data
 - To move to another device or browser, export a JSON backup via "Settings → Export JSON Backup" and import it there
 - Upgrading from V1.0: if legacy data (`trace-data-v1`) is detected on startup, the app offers to migrate it (all habits go to the default project; old labels are not carried over) or to exit the page
@@ -134,12 +143,13 @@ src/
 ├── store.tsx            # Global state (Context + useReducer + localStorage persistence)
 ├── storage.ts           # Data parsing / validation / import / export / V1 migration
 ├── rush.ts              # Quick Plan model, daily persistence and schedule engine
-├── types.ts             # Core type definitions (Habit / DayRecord / DB)
+├── reviewTemplates.ts   # Built-in weekly review questionnaire templates
+├── types.ts             # Core type definitions (Habit / DayRecord / Review / DB)
 ├── i18n.ts              # Simplified Chinese / English dictionaries
 ├── version.ts           # App version and release notes
 ├── components/          # Reusable components (heatmap, bar chart, sheets, rush picker, etc.)
-├── pages/               # Pages (Today / Habits / Detail / Form / Report / Notes / Quick Plan / Settings)
-├── utils/               # Utilities (dates, stats, list filtering, lookups, colors, CSV, ICS, notes)
+├── pages/               # Pages (Today / Habits / Detail / Form / Report / Review / Notes / Quick Plan / Settings)
+├── utils/               # Utilities (dates, stats, review snapshots/trends, list filtering, lookups, colors, CSV, ICS, notes)
 └── styles/              # Global styles and design system
 public/                  # Static assets (favicon, web manifest)
 ```
