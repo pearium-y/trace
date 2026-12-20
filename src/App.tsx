@@ -5,6 +5,8 @@ import { bootDB, migrateLegacy } from './storage';
 import { StoreProvider, useStore } from './store';
 import { BottomNav, useTabs } from './components/BottomNav';
 import type { TabKey } from './components/BottomNav';
+import { REVIEW_TABS, ReviewTopbar } from './components/ReviewTopbar';
+import type { ReviewTab } from './components/ReviewTopbar';
 import { Icon } from './components/Icon';
 import { BrandMark } from './components/BrandMark';
 import { MobileProjectBar } from './components/MobileProjectBar';
@@ -20,6 +22,7 @@ import ReportPage from './pages/ReportPage';
 import SettingsPage from './pages/SettingsPage';
 import NotesPage from './pages/NotesPage';
 import RushPage from './pages/RushPage';
+import ReviewPage from './pages/ReviewPage';
 
 type View = { tab: TabKey } | { page: 'habit'; id: string } | { page: 'habit-form'; id?: string };
 
@@ -27,7 +30,24 @@ function Shell() {
   const { db, lang, t, setActiveProject } = useStore();
   const tabs = useTabs();
   const [view, setView] = useState<View>({ tab: 'today' });
+  const [reviewTab, setReviewTab] = useState<ReviewTab>('history');
+  const [reviewDir, setReviewDir] = useState<'left' | 'right'>('right');
   const pendingNoteCount = pendingNotes(db.notes).length;
+
+  const switchReviewTab = (next: ReviewTab) => {
+    if (next === reviewTab) return;
+    setReviewDir(REVIEW_TABS.indexOf(next) > REVIEW_TABS.indexOf(reviewTab) ? 'right' : 'left');
+    setReviewTab(next);
+  };
+
+  const selectTab = (tab: TabKey) => {
+    const inReview = 'tab' in view && view.tab === 'review';
+    if (tab === 'review' && !inReview) {
+      setReviewTab('history');
+      setReviewDir('right');
+    }
+    setView({ tab });
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
@@ -49,6 +69,7 @@ function Shell() {
   }, [db.notesEnabled, db.rushEnabled, view]);
 
   const isRush = 'tab' in view && view.tab === 'rush';
+  const isReview = 'tab' in view && view.tab === 'review';
 
   const openHabit = (id: string) => setView({ page: 'habit', id });
   const backFromHabit = () => {
@@ -72,6 +93,8 @@ function Shell() {
       content = <HabitsPage onOpen={openHabit} onCreate={() => setView({ page: 'habit-form' })} />;
     } else if (view.tab === 'report') {
       content = <ReportPage />;
+    } else if (view.tab === 'review') {
+      content = <ReviewPage tab={reviewTab} dir={reviewDir} onTabChange={switchReviewTab} />;
     } else if (view.tab === 'notes') {
       content = <NotesPage />;
     } else if (view.tab === 'rush') {
@@ -119,7 +142,7 @@ function Shell() {
               <button
                 key={tab.key}
                 className={`sidenav-item ${activeTab === tab.key ? 'active' : ''}`}
-                onClick={() => setView({ tab: tab.key })}
+                onClick={() => selectTab(tab.key)}
               >
                 <Icon name={tab.icon} size={20} />
                 {tab.label}
@@ -132,22 +155,21 @@ function Shell() {
         )}
       </aside>
       <div className={`maincol ${hasNav ? 'has-nav' : ''}`}>
-        {!isRush && (
-          <div className="topbar">
-            <MobileProjectBar />
-            <SearchBar onOpenHabit={openHabit} />
-          </div>
-        )}
+        {!isRush &&
+          (isReview ? (
+            <ReviewTopbar active={reviewTab} onChange={switchReviewTab} />
+          ) : (
+            <div className="topbar">
+              <MobileProjectBar />
+              <SearchBar onOpenHabit={openHabit} />
+            </div>
+          ))}
         <main className={`page ${isRush ? 'rush-page' : ''}`} key={key}>
           {content}
         </main>
       </div>
       {hasNav && (
-        <BottomNav
-          active={activeTab}
-          onSelect={(tab) => setView({ tab })}
-          notesBadge={pendingNoteCount}
-        />
+        <BottomNav active={activeTab} onSelect={selectTab} notesBadge={pendingNoteCount} />
       )}
     </>
   );

@@ -4,6 +4,7 @@ export type IconName =
   | 'today'
   | 'habits'
   | 'report'
+  | 'review'
   | 'settings'
   | 'clock'
   | 'plus'
@@ -48,6 +49,13 @@ const ICONS: Record<IconName, ReactNode> = {
     <>
       <path d="M4 20.5h16.5" />
       <path d="M7.5 20.5v-6M12 20.5v-11M16.5 20.5v-8" />
+    </>
+  ),
+  review: (
+    <>
+      <path d="M19 12a7 7 0 1 1-2.1-5" />
+      <path d="M19 4.5V8h-3.5" />
+      <path d="M9 12l2.2 2.2L15 10.4" />
     </>
   ),
   settings: (
