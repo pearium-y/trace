@@ -1,7 +1,7 @@
 import type { ReviewTab } from '../components/ReviewTopbar';
 import { ReviewHistory } from '../components/ReviewHistory';
 import { ReviewStart } from '../components/ReviewStart';
-import { useStore } from '../store';
+import { ReviewTrends } from '../components/ReviewTrends';
 import styles from './ReviewPage.module.css';
 
 export default function ReviewPage({
@@ -13,18 +13,14 @@ export default function ReviewPage({
   dir: 'left' | 'right';
   onTabChange: (tab: ReviewTab) => void;
 }) {
-  const { t } = useStore();
-
   return (
     <div
       key={tab}
       className={`${styles.slide} ${dir === 'right' ? styles.fromRight : styles.fromLeft}`}
     >
-      {tab === 'start' && <ReviewStart onSaved={() => onTabChange('history')} />}
       {tab === 'history' && <ReviewHistory onGoStart={() => onTabChange('start')} />}
-      {tab === 'trends' && (
-        <div className={`card ${styles.placeholder}`}>{t('reviewTabTrends')}</div>
-      )}
+      {tab === 'start' && <ReviewStart onSaved={() => onTabChange('history')} />}
+      {tab === 'trends' && <ReviewTrends onGoStart={() => onTabChange('start')} />}
     </div>
   );
 }
