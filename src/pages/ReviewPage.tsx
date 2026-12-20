@@ -1,10 +1,12 @@
 import type { ReviewTab } from '../components/ReviewTopbar';
+import { ReviewStart } from '../components/ReviewStart';
 import { useStore } from '../store';
 import styles from './ReviewPage.module.css';
 
 export default function ReviewPage({
   tab,
   dir,
+  onTabChange,
 }: {
   tab: ReviewTab;
   dir: 'left' | 'right';
@@ -17,11 +19,13 @@ export default function ReviewPage({
       key={tab}
       className={`${styles.slide} ${dir === 'right' ? styles.fromRight : styles.fromLeft}`}
     >
-      <div className={`card ${styles.placeholder}`}>
-        {tab === 'history' && t('reviewTabHistory')}
-        {tab === 'start' && t('reviewTabStart')}
-        {tab === 'trends' && t('reviewTabTrends')}
-      </div>
+      {tab === 'start' && <ReviewStart onSaved={() => onTabChange('history')} />}
+      {tab === 'history' && (
+        <div className={`card ${styles.placeholder}`}>{t('reviewTabHistory')}</div>
+      )}
+      {tab === 'trends' && (
+        <div className={`card ${styles.placeholder}`}>{t('reviewTabTrends')}</div>
+      )}
     </div>
   );
 }
