@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 import type { ReactNode } from 'react';
-import type { DB, Habit, Lang, Project, StickyNote, Tag } from './types';
+import type { DB, Habit, Lang, Project, Review, ReviewTemplate, StickyNote, Tag } from './types';
 import { createDefaultDB, DEFAULT_PROJECT_ID, loadDB, saveDB } from './storage';
 import { saveRushPlan } from './rush';
 import { today } from './utils/date';
@@ -16,6 +16,8 @@ export type HabitInput = Omit<Habit, 'id' | 'createdAt'>;
 export type ProjectInput = Pick<Project, 'name' | 'emoji' | 'color'>;
 export type TagInput = Pick<Tag, 'name' | 'color'>;
 export type NoteInput = Pick<StickyNote, 'text' | 'color' | 'remind' | 'habitId'>;
+export type ReviewTemplateInput = Omit<ReviewTemplate, 'id' | 'createdAt' | 'builtin'>;
+export type ReviewInput = Omit<Review, 'id' | 'createdAt'>;
 
 type Action =
   | { type: 'addProject'; project: Project }
@@ -35,6 +37,11 @@ type Action =
   | { type: 'updateNote'; id: string; patch: Partial<NoteInput> }
   | { type: 'deleteNote'; id: string }
   | { type: 'viewNote'; id: string; date: string }
+  | { type: 'addReviewTemplate'; template: ReviewTemplate }
+  | { type: 'updateReviewTemplate'; id: string; patch: Partial<ReviewTemplateInput> }
+  | { type: 'deleteReviewTemplate'; id: string }
+  | { type: 'addReview'; review: Review }
+  | { type: 'deleteReview'; id: string }
   | { type: 'setActiveProject'; id: string | null }
   | { type: 'setLang'; lang: Lang }
   | { type: 'importDB'; db: DB }
@@ -71,6 +78,7 @@ function reducer(db: DB, action: Action): DB {
         notes: db.notes.map((n) =>
           n.habitId && habitIds.has(n.habitId) ? { ...n, habitId: undefined } : n,
         ),
+        reviews: db.reviews.filter((r) => r.projectId !== action.id),
         activeProjectId: db.activeProjectId === action.id ? fallback : db.activeProjectId,
       };
     }
@@ -147,6 +155,21 @@ function reducer(db: DB, action: Action): DB {
         ...db,
         notes: db.notes.map((n) => (n.id === action.id ? { ...n, lastViewedDate: action.date } : n)),
       };
+    case 'addReviewTemplate':
+      return { ...db, reviewTemplates: [...db.reviewTemplates, action.template] };
+    case 'updateReviewTemplate':
+      return {
+        ...db,
+        reviewTemplates: db.reviewTemplates.map((tpl) =>
+          tpl.id === action.id ? { ...tpl, ...action.patch } : tpl,
+        ),
+      };
+    case 'deleteReviewTemplate':
+      return { ...db, reviewTemplates: db.reviewTemplates.filter((tpl) => tpl.id !== action.id) };
+    case 'addReview':
+      return { ...db, reviews: [...db.reviews, action.review] };
+    case 'deleteReview':
+      return { ...db, reviews: db.reviews.filter((r) => r.id !== action.id) };
     case 'setActiveProject':
       return { ...db, activeProjectId: action.id };
     case 'setLang':
@@ -183,6 +206,11 @@ export interface StoreValue {
   updateNote: (id: string, patch: Partial<NoteInput>) => void;
   deleteNote: (id: string) => void;
   markNoteViewed: (id: string) => void;
+  addReviewTemplate: (input: ReviewTemplateInput) => ReviewTemplate;
+  updateReviewTemplate: (id: string, patch: Partial<ReviewTemplateInput>) => void;
+  deleteReviewTemplate: (id: string) => void;
+  addReview: (input: ReviewInput) => Review;
+  deleteReview: (id: string) => void;
   importDB: (db: DB) => void;
   clearAll: () => void;
 }
@@ -251,6 +279,20 @@ export function StoreProvider({
       updateNote: (id, patch) => dispatch({ type: 'updateNote', id, patch }),
       deleteNote: (id) => dispatch({ type: 'deleteNote', id }),
       markNoteViewed: (id) => dispatch({ type: 'viewNote', id, date: today() }),
+      addReviewTemplate: (input) => {
+        const template: ReviewTemplate = { ...input, id: uid(), createdAt: today(), builtin: false };
+        dispatch({ type: 'addReviewTemplate', template });
+        return template;
+      },
+      updateReviewTemplate: (id, patch) =>
+        dispatch({ type: 'updateReviewTemplate', id, patch }),
+      deleteReviewTemplate: (id) => dispatch({ type: 'deleteReviewTemplate', id }),
+      addReview: (input) => {
+        const review: Review = { ...input, id: uid(), createdAt: Date.now() };
+        dispatch({ type: 'addReview', review });
+        return review;
+      },
+      deleteReview: (id) => dispatch({ type: 'deleteReview', id }),
       importDB: (next) => dispatch({ type: 'importDB', db: next }),
       clearAll: () => {
         saveRushPlan(null);

@@ -4,8 +4,14 @@ import type {
   ExportPayload,
   Habit,
   Lang,
+  LText,
   PaletteColor,
   Project,
+  Review,
+  ReviewAnswer,
+  ReviewQuestion,
+  ReviewSnapshot,
+  ReviewTemplate,
   StickyNote,
   Tag,
 } from './types';
@@ -49,6 +55,8 @@ export function createDefaultDB(lang: Lang = detectLang()): DB {
     notesEnabled: false,
     notes: [],
     rushEnabled: false,
+    reviewTemplates: [],
+    reviews: [],
     activeProjectId: project.id,
     lang,
   };
@@ -133,6 +141,130 @@ function parseNote(x: unknown): StickyNote | null {
   };
 }
 
+function parseLText(x: unknown): LText | null {
+  if (typeof x === 'string') return x.trim() ? x : null;
+  if (!isObj(x)) return null;
+  const zh = typeof x.zh === 'string' ? x.zh : '';
+  const en = typeof x.en === 'string' ? x.en : '';
+  if (!zh.trim() && !en.trim()) return null;
+  return { zh: zh || en, en: en || zh };
+}
+
+function parseReviewQuestion(x: unknown): ReviewQuestion | null {
+  if (!isObj(x)) return null;
+  const { id, type, prompt, options, minLabel, maxLabel, placeholder } = x;
+  if (typeof id !== 'string' || !id) return null;
+  if (type !== 'rating' && type !== 'text' && type !== 'choice') return null;
+  const p = parseLText(prompt);
+  if (!p) return null;
+  const opts = Array.isArray(options)
+    ? options.map(parseLText).filter((o): o is LText => o !== null)
+    : [];
+  if (type === 'choice' && opts.length < 2) return null;
+  return {
+    id,
+    type,
+    prompt: p,
+    options: type === 'choice' ? opts : undefined,
+    minLabel: parseLText(minLabel) ?? undefined,
+    maxLabel: parseLText(maxLabel) ?? undefined,
+    placeholder: parseLText(placeholder) ?? undefined,
+  };
+}
+
+function parseReviewTemplate(x: unknown): ReviewTemplate | null {
+  if (!isObj(x)) return null;
+  const { id, name, emoji, description, color, questions, createdAt } = x;
+  if (typeof id !== 'string' || !id) return null;
+  const n = parseLText(name);
+  if (!n) return null;
+  if (typeof emoji !== 'string' || !emoji) return null;
+  if (typeof color !== 'string' || !COLORS.includes(color as PaletteColor)) return null;
+  const qs = Array.isArray(questions)
+    ? questions.map(parseReviewQuestion).filter((q): q is ReviewQuestion => q !== null)
+    : [];
+  if (qs.length === 0) return null;
+  return {
+    id,
+    name: n,
+    emoji,
+    description: parseLText(description) ?? undefined,
+    color: color as PaletteColor,
+    questions: qs,
+    createdAt: typeof createdAt === 'string' && DATE_RE.test(createdAt) ? createdAt : '2000-01-01',
+    builtin: false,
+  };
+}
+
+function parseReviewAnswer(x: unknown): ReviewAnswer | null {
+  if (!isObj(x)) return null;
+  const { questionId, type, prompt, rating, text, choice } = x;
+  if (typeof questionId !== 'string' || !questionId) return null;
+  if (type !== 'rating' && type !== 'text' && type !== 'choice') return null;
+  const p = parseLText(prompt);
+  if (!p) return null;
+  const base: ReviewAnswer = { questionId, type, prompt: p };
+  if (type === 'rating') {
+    if (typeof rating !== 'number' || !Number.isFinite(rating)) return null;
+    base.rating = Math.max(1, Math.min(5, Math.round(rating)));
+  } else if (type === 'text') {
+    if (typeof text !== 'string' || !text.trim()) return null;
+    base.text = text;
+  } else {
+    if (typeof choice !== 'string' || !choice) return null;
+    base.choice = choice;
+  }
+  return base;
+}
+
+function parseReviewSnapshot(x: unknown): ReviewSnapshot | null {
+  if (!isObj(x)) return null;
+  const { weekStart, weekEnd, filledAt, elapsedDays, habitCount, doneHabits, dueItems, metItems, rate, recordedDays } = x;
+  if (typeof weekStart !== 'string' || !DATE_RE.test(weekStart)) return null;
+  const dateOr = (v: unknown, fallback: string): string =>
+    typeof v === 'string' && DATE_RE.test(v) ? v : fallback;
+  const numOr = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+  return {
+    weekStart,
+    weekEnd: dateOr(weekEnd, weekStart),
+    filledAt: dateOr(filledAt, weekStart),
+    elapsedDays: numOr(elapsedDays),
+    habitCount: numOr(habitCount),
+    doneHabits: numOr(doneHabits),
+    dueItems: numOr(dueItems),
+    metItems: numOr(metItems),
+    rate: Math.max(0, Math.min(1, typeof rate === 'number' && Number.isFinite(rate) ? rate : 0)),
+    recordedDays: numOr(recordedDays),
+  };
+}
+
+function parseReview(x: unknown, projectIds: Set<string>): Review | null {
+  if (!isObj(x)) return null;
+  const { id, projectId, templateId, templateName, templateEmoji, weekStart, filledAt, createdAt, answers, snapshot } = x;
+  if (typeof id !== 'string' || !id) return null;
+  const name = parseLText(templateName);
+  if (!name) return null;
+  if (typeof templateId !== 'string' || !templateId) return null;
+  if (typeof weekStart !== 'string' || !DATE_RE.test(weekStart)) return null;
+  const snap = parseReviewSnapshot(snapshot);
+  if (!snap) return null;
+  const ans = Array.isArray(answers)
+    ? answers.map(parseReviewAnswer).filter((a): a is ReviewAnswer => a !== null)
+    : [];
+  return {
+    id,
+    projectId: typeof projectId === 'string' && projectIds.has(projectId) ? projectId : null,
+    templateId,
+    templateName: name,
+    templateEmoji: typeof templateEmoji === 'string' && templateEmoji ? templateEmoji : '📝',
+    weekStart,
+    filledAt: typeof filledAt === 'string' && DATE_RE.test(filledAt) ? filledAt : weekStart,
+    createdAt: typeof createdAt === 'number' && Number.isFinite(createdAt) ? createdAt : Date.now(),
+    answers: ans,
+    snapshot: snap,
+  };
+}
+
 function parseRecords(x: unknown): DB['records'] {
   const out: DB['records'] = {};
   if (!isObj(x)) return out;
@@ -193,6 +325,17 @@ export function parseDB(x: unknown): DB | null {
   const notesEnabled = x.notesEnabled === true;
   const rushEnabled = x.rushEnabled === true;
 
+  const reviewTemplates = Array.isArray(x.reviewTemplates)
+    ? (x.reviewTemplates as unknown[])
+        .map(parseReviewTemplate)
+        .filter((t): t is ReviewTemplate => t !== null)
+    : [];
+  const reviews = Array.isArray(x.reviews)
+    ? (x.reviews as unknown[])
+        .map((r) => parseReview(r, projectIds))
+        .filter((r): r is Review => r !== null)
+    : [];
+
   const activeProjectId =
     typeof x.activeProjectId === 'string' && projectIds.has(x.activeProjectId)
       ? x.activeProjectId
@@ -208,6 +351,8 @@ export function parseDB(x: unknown): DB | null {
     notesEnabled,
     notes,
     rushEnabled,
+    reviewTemplates,
+    reviews,
     activeProjectId,
     lang,
   };
@@ -316,6 +461,8 @@ function migrateLegacyPayload(x: unknown): DB | null {
     notesEnabled: false,
     notes: [],
     rushEnabled: false,
+    reviewTemplates: [],
+    reviews: [],
     activeProjectId: project.id,
     lang: 'zh',
   };
@@ -333,6 +480,8 @@ export function buildExport(db: DB): ExportPayload {
     notesEnabled: db.notesEnabled,
     notes: db.notes,
     rushEnabled: db.rushEnabled,
+    reviewTemplates: db.reviewTemplates,
+    reviews: db.reviews,
     lang: db.lang,
   };
 }
