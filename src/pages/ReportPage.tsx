@@ -94,12 +94,12 @@ export default function ReportPage() {
   const durationTotal = habits.reduce((s, h, i) => (h.goalType === 'duration' ? s + stats[i].total : s), 0);
 
   const days = rangeDays(range.start, range.end).filter((d) => d <= t0);
-  const recordedDays = days.filter((d) => hasAnyRecord(db.records, d)).length;
+  const recordedDays = days.filter((d) => hasAnyRecord(db.records, d, habits)).length;
 
   let longestRun = 0;
   let run = 0;
   for (const d of days) {
-    if (hasAnyRecord(db.records, d)) {
+    if (hasAnyRecord(db.records, d, habits)) {
       run++;
       if (run > longestRun) longestRun = run;
     } else {
