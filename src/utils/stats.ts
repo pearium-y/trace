@@ -170,7 +170,9 @@ export function overallDayRatio(habits: Habit[], records: RecordMap, date: strin
   return n > 0 ? sum / n : 0;
 }
 
-export function hasAnyRecord(records: RecordMap, date: string): boolean {
+/** 某日是否有记录；传入 habits 时仅统计这些习惯 */
+export function hasAnyRecord(records: RecordMap, date: string, habits?: Habit[]): boolean {
+  if (habits) return habits.some((h) => Boolean(records[h.id]?.[date]));
   for (const days of Object.values(records)) {
     if (days[date]) return true;
   }
