@@ -1,0 +1,63 @@
+.tabs {
+  --tab-pad: 3px;
+  position: relative;
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--tab-pad);
+  background: var(--paper-deep);
+  border: 1.5px solid var(--line);
+  border-radius: 12px 10px 13px 9px / 10px 12px 9px 11px;
+}
+
+.fill {
+  width: 100%;
+}
+
+.indicator {
+  position: absolute;
+  top: var(--tab-pad);
+  left: var(--tab-pad);
+  bottom: var(--tab-pad);
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px;
+  box-shadow: 1.5px 1.5px 0 var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.4, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-align: center;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.active {
+  color: var(--seal-deep);
+}
+
+@media (max-width: 420px) {
+  .tabs {
+    --tab-pad: 2px;
+  }
+
+  .tab {
+    padding: 6px 5px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
