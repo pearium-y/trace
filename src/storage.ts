@@ -18,6 +18,8 @@ import type {
 
 export const DB_KEY = 'trace-data-v2';
 export const LEGACY_KEY = 'trace-data-v1';
+/** 无法解析的本地数据备份键，避免被默认数据直接覆盖 */
+export const RECOVERY_KEY = 'trace-data-v2-recovery';
 
 export const DEFAULT_PROJECT_ID = 'project-default';
 const COLORS: PaletteColor[] = ['seal', 'ochre', 'bamboo', 'indigo', 'wisteria', 'ink'];
@@ -360,21 +362,37 @@ export function parseDB(x: unknown): DB | null {
   };
 }
 
+function preserveCorruptDB(raw: string): void {
+  try {
+    if (!localStorage.getItem(RECOVERY_KEY)) localStorage.setItem(RECOVERY_KEY, raw);
+  } catch {
+    /* 存储空间不足时静默失败 */
+  }
+}
+
 export function loadDB(): DB {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) return createDefaultDB();
-    return parseDB(JSON.parse(raw)) ?? createDefaultDB();
+    try {
+      const db = parseDB(JSON.parse(raw));
+      if (db) return db;
+    } catch {
+      /* 下方保留损坏数据副本 */
+    }
+    preserveCorruptDB(raw);
+    return createDefaultDB();
   } catch {
     return createDefaultDB();
   }
 }
 
-export function saveDB(db: DB): void {
+export function saveDB(db: DB): boolean {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return true;
   } catch {
-    /* 存储空间不足时静默失败 */
+    return false;
   }
 }
 
@@ -385,15 +403,23 @@ export function bootDB(): BootState {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
-      const db = parseDB(JSON.parse(raw));
-      if (db) return { kind: 'ready', db };
-      return { kind: 'ready', db: createDefaultDB() };
+      try {
+        const db = parseDB(JSON.parse(raw));
+        if (db) return { kind: 'ready', db };
+      } catch {
+        /* 下方保留损坏数据副本 */
+      }
+      preserveCorruptDB(raw);
     }
     const legacyRaw = localStorage.getItem(LEGACY_KEY);
     if (legacyRaw) {
-      const parsed: unknown = JSON.parse(legacyRaw);
-      if (isObj(parsed) && parsed.version === 1 && Array.isArray(parsed.habits)) {
-        return { kind: 'legacy' };
+      try {
+        const parsed: unknown = JSON.parse(legacyRaw);
+        if (isObj(parsed) && parsed.version === 1 && Array.isArray(parsed.habits)) {
+          return { kind: 'legacy' };
+        }
+      } catch {
+        /* 忽略损坏的旧数据 */
       }
     }
     return { kind: 'ready', db: createDefaultDB() };
@@ -411,7 +437,7 @@ export function migrateLegacy(): DB | null {
     const db = migrateLegacyPayload(parsed);
     if (!db) return null;
     db.lang = detectLang();
-    saveDB(db);
+    if (!saveDB(db)) return null;
     localStorage.removeItem(LEGACY_KEY);
     return db;
   } catch {
@@ -494,7 +520,12 @@ export function parseImport(text: string): DB | null {
     const parsed: unknown = JSON.parse(text);
     if (!isObj(parsed) || parsed.app !== 'trace') return null;
     if (parsed.version === 2) return parseDB(parsed);
-    if (parsed.version === 1) return migrateLegacyPayload(parsed);
+    if (parsed.version === 1) {
+      const db = migrateLegacyPayload(parsed);
+      if (!db) return null;
+      db.lang = detectLang();
+      return db;
+    }
     return null;
   } catch {
     return null;
