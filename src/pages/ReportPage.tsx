@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
-import { SectionTitle, Segmented } from '../components/Basics';
+import { SectionTitle } from '../components/Basics';
+import { SlidingTabs } from '../components/SlidingTabs';
 import { BarChart } from '../components/BarChart';
 import type { Bar } from '../components/BarChart';
 import { HeatLegend, MonthHeatmap } from '../components/Heatmap';
@@ -148,6 +149,12 @@ export default function ReportPage() {
 
   const notes = collectNotes(habits, db.records, range.start, range.end);
 
+  const dimTabs: { value: Dim; label: string }[] = [
+    { value: 'week', label: t('reportWeek') },
+    { value: 'month', label: t('reportMonth') },
+    { value: 'year', label: t('reportYear') },
+  ];
+
   const overallCell = (d: string) => {
     const r = overallDayRatio(habits, db.records, d);
     return { level: heatLevel(r), value: Math.round(r * 100), hasNote: false, text: r > 0 ? t('completionPct', { pct: fmtPct(r) }) : undefined };
@@ -179,14 +186,12 @@ export default function ReportPage() {
         </h1>
       </header>
 
-      <Segmented
-        value={dim}
+      <SlidingTabs
+        fill
+        tabs={dimTabs}
+        active={dim}
         onChange={setDim}
-        options={[
-          { value: 'week', label: t('reportWeek') },
-          { value: 'month', label: t('reportMonth') },
-          { value: 'year', label: t('reportYear') },
-        ]}
+        ariaLabel={t('reportTitle')}
       />
 
       <div className={styles.periodNav}>
