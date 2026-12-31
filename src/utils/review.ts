@@ -94,14 +94,22 @@ export function filterReviews(
   const list = q
     ? reviews.filter((r) => reviewSearchBlob(r, opts.lang).includes(q))
     : [...reviews];
-  const score = (r: Review) => reviewScore(r) ?? -1;
+  const score = (r: Review) => reviewScore(r);
+  const byScore = (a: Review, b: Review, dir: 1 | -1) => {
+    const sa = score(a);
+    const sb = score(b);
+    if (sa === null && sb === null) return b.createdAt - a.createdAt;
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return (sa - sb) * dir || b.createdAt - a.createdAt;
+  };
   switch (opts.sort) {
     case 'oldest':
       return list.sort((a, b) => a.createdAt - b.createdAt);
     case 'scoreHigh':
-      return list.sort((a, b) => score(b) - score(a) || b.createdAt - a.createdAt);
+      return list.sort((a, b) => byScore(a, b, -1));
     case 'scoreLow':
-      return list.sort((a, b) => score(a) - score(b) || b.createdAt - a.createdAt);
+      return list.sort((a, b) => byScore(a, b, 1));
     case 'rateHigh':
       return list.sort((a, b) => b.snapshot.rate - a.snapshot.rate || b.createdAt - a.createdAt);
     case 'newest':
