@@ -2,7 +2,7 @@
 
 > Between the pages, see the marks of persistence.
 
-**V1.2-rc.1**
+**V1.2-rc.2**
 
 A paper-textured, journal-style habit and plan tracker. Create habits, check in daily, review heatmaps and periodic reports to build and sustain routines. It is a pure front-end app: all data stays in your browser's local storage, with no server or account required.
 
@@ -151,7 +151,7 @@ src/
 ├── pages/               # Pages (Today / Habits / Detail / Form / Report / Review / Notes / Quick Plan / Settings)
 ├── utils/               # Utilities (dates, stats, review snapshots/trends, list filtering, lookups, colors, CSV, ICS, notes)
 └── styles/              # Global styles and design system
-public/                  # Static assets (favicon, web manifest)
+public/                  # Static assets (favicon, web manifest, local subsetted font)
 ```
 
 ## License
