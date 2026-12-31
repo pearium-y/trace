@@ -1,15 +1,15 @@
 import type { Lang } from './types';
 
-export const APP_VERSION = '1.2-rc.2';
+export const APP_VERSION = '1.2-rc.3';
 
 /** 当前版本的发行注记 */
 export const RELEASE_NOTES: Record<Lang, string[]> = {
   zh: [
-    '霞鹜文楷（LXGW WenKai）改为本地子集字体：仅打包界面用字与常用汉字，体积更小，离线也能正常显示。',
-    '移除 jsDelivr 与 Google Fonts 在线字体加载，首屏不再依赖外部网络。',
+    '「复盘」页面顶部标签调整为「历史」「开始」「趋势」，并默认展示「开始」标签页。',
+    '「报告」页面的周报、月报、年报视图切换改用与「复盘」页面一致的滑动标签页效果。',
   ],
   en: [
-    'LXGW WenKai is now a locally hosted subset font covering the interface and common Chinese characters — smaller and works offline.',
-    'Removed the jsDelivr and Google Fonts online font requests, so the first paint no longer depends on external networks.',
+    'The Review page tabs are now History, Start and Trends, with Start shown by default.',
+    'The Weekly, Monthly and Yearly switcher on the Report page now uses the same sliding tab effect as the Review page.',
   ],
 };
