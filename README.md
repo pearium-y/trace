@@ -2,7 +2,7 @@
 
 > Between the pages, see the marks of persistence.
 
-**V1.2-rc.3**
+**V1.2-rc.4**
 
 A paper-textured, journal-style habit and plan tracker. Create habits, check in daily, review heatmaps and periodic reports to build and sustain routines. It is a pure front-end app: all data stays in your browser's local storage, with no server or account required.
 
@@ -50,7 +50,7 @@ A paper-textured, journal-style habit and plan tracker. Create habits, check in 
 - Export the day's plan as an `.ics` calendar file (habit and temporary blocks); plans apply to today only and clear automatically the next day
 
 ### Weekly Review
-- Open **Review** directly from the sidebar; the top bar shows the title on the left and sliding tabs on the right: History, Start review and Trends
+- Open **Review** from the sidebar (or the bottom navigation on mobile); the top bar shows the title on the left and sliding tabs on the right: History, Start review and Trends (Start review is shown by default)
 - Built-in weekly templates (Standard, Procrastination & Execution, Time & Energy, Habit Consistency) with simple rating sliders, single choice and text questions
 - Add your own templates with the plus card: name, icon, color, description and a custom question list
 - While filling a template, this week’s data (Monday to now) is shown automatically — habits done, completion rate and days logged
@@ -131,7 +131,9 @@ npm run build
 - All data (projects, tags, habits, records, notes, reviews and custom review templates) is stored in browser localStorage under `trace-data-v2`; nothing is uploaded to any server
 - Quick Plan is stored separately under `trace-rush-v1` and applies to the current day only; it is not included in JSON backups and clears automatically the next day. The Quick Plan on/off switch is part of the main data
 - To move to another device or browser, export a JSON backup via "Settings → Export JSON Backup" and import it there
-- Upgrading from V1.0: if legacy data (`trace-data-v1`) is detected on startup, the app offers to migrate it (all habits go to the default project; old labels are not carried over) or to exit the page
+- Data from V1.1 and V1.2 release candidates shares the same `trace-data-v2` schema and loads directly; missing review fields are initialized automatically. JSON import also accepts V1.0 backups (migrated on import)
+- Upgrading from V1.0: if legacy data (`trace-data-v1`) is detected on startup, the app offers to migrate it (all habits go to the default project; old labels are not carried over) or to exit the page. Legacy data is only removed after the migrated data has been saved successfully
+- If local data cannot be parsed, the original payload is kept under `trace-data-v2-recovery` before starting with a clean database
 - "Settings → Clear All Data" deletes all plans and records (double confirmation required; back up first)
 
 ## Project Structure
