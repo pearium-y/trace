@@ -2,6 +2,15 @@
    循迹 Trace — 纸感手账设计系统
    ============================================================ */
 
+/* 霞鹜文楷（LXGW WenKai）本地子集，仅打包界面用字与常用汉字，避免在线加载 */
+@font-face {
+  font-family: 'LXGW WenKai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/lxgw-wenkai-subset.woff2') format('woff2');
+}
+
 :root {
   --paper: #f6f1e5;
   --paper-card: #fdfaf1;
@@ -18,7 +27,7 @@
   --line: #d8cdb4;
   --line-soft: #e7dfc9;
   --shadow: rgba(59, 50, 38, 0.14);
-  --font-hand: 'LXGW WenKai', 'Noto Serif SC', 'Kaiti SC', 'STKaiti', 'Songti SC', 'SimSun', serif;
+  --font-hand: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'Songti SC', 'SimSun', serif;
   --radius-card: 14px 12px 15px 11px / 11px 15px 12px 14px;
   --radius-btn: 10px 9px 11px 8px / 8px 11px 9px 10px;
 }
