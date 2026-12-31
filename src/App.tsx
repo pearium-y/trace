@@ -30,7 +30,7 @@ function Shell() {
   const { db, lang, t, setActiveProject } = useStore();
   const tabs = useTabs();
   const [view, setView] = useState<View>({ tab: 'today' });
-  const [reviewTab, setReviewTab] = useState<ReviewTab>('history');
+  const [reviewTab, setReviewTab] = useState<ReviewTab>('start');
   const [reviewDir, setReviewDir] = useState<'left' | 'right'>('right');
   const pendingNoteCount = pendingNotes(db.notes).length;
 
@@ -43,7 +43,7 @@ function Shell() {
   const selectTab = (tab: TabKey) => {
     const inReview = 'tab' in view && view.tab === 'review';
     if (tab === 'review' && !inReview) {
-      setReviewTab('history');
+      setReviewTab('start');
       setReviewDir('right');
     }
     setView({ tab });

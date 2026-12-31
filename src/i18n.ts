@@ -13,9 +13,9 @@ const zh = {
   tabSettings: '设置',
 
   reviewTitle: '复盘',
-  reviewTabHistory: '复盘历史',
-  reviewTabStart: '开始复盘',
-  reviewTabTrends: '数据变化趋势',
+  reviewTabHistory: '历史',
+  reviewTabStart: '开始',
+  reviewTabTrends: '趋势',
 
   reviewStartHint: '选一个模板开始本周复盘，题目不复杂，按自己的节奏填写就好。',
   reviewTemplateMeta: '{n} 道题',
