@@ -297,16 +297,18 @@ export function parseDB(x: unknown): DB | null {
     def.builtin = true;
   }
   const projectIds = new Set(projects.map((p) => p.id));
+  const fallbackProjectId =
+    projects.find((p) => p.builtin)?.id ?? projects[0]?.id ?? DEFAULT_PROJECT_ID;
 
   const tags = (x.tags as unknown[]).map(parseTag).filter((t): t is Tag => t !== null);
   for (const tag of tags) {
-    if (!projectIds.has(tag.projectId)) tag.projectId = DEFAULT_PROJECT_ID;
+    if (!projectIds.has(tag.projectId)) tag.projectId = fallbackProjectId;
   }
   const tagIds = new Set(tags.map((t) => t.id));
 
   const habits = (x.habits as unknown[]).map(parseHabit).filter((h): h is Habit => h !== null);
   for (const habit of habits) {
-    if (!projectIds.has(habit.projectId)) habit.projectId = DEFAULT_PROJECT_ID;
+    if (!projectIds.has(habit.projectId)) habit.projectId = fallbackProjectId;
     habit.tagIds = habit.tagIds.filter((id) => tagIds.has(id));
   }
 
