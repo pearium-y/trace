@@ -2,7 +2,7 @@
 
 > Between the pages, see the marks of persistence.
 
-**V1.2-rc.2**
+**V1.2-rc.3**
 
 A paper-textured, journal-style habit and plan tracker. Create habits, check in daily, review heatmaps and periodic reports to build and sustain routines. It is a pure front-end app: all data stays in your browser's local storage, with no server or account required.
 
